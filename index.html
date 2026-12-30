@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#140e24" />
+  <title>Dugi v3.5 // Y2K Action OS</title>
+  <style>
+    :root {
+      --bg-1: #140e24;
+      --bg-2: #281645;
+      --bg-3: #0f2438;
+      --glass: rgba(255, 255, 255, 0.11);
+      --glass-strong: rgba(255, 255, 255, 0.19);
+      --chrome: linear-gradient(135deg, #ffffff 0%, #c9e7ff 38%, #f8b7ff 72%, #fff0b8 100%);
+      --pink: #ff7ae6;
+      --cyan: #6df2ff;
+      --text: #fdf7ff;
+      --muted: rgba(253, 247, 255, 0.72);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
+
+    body {
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 14% 12%, rgba(255, 122, 230, 0.34), transparent 44%),
+        radial-gradient(circle at 88% 16%, rgba(109, 242, 255, 0.3), transparent 46%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2) 52%, var(--bg-3));
+      transition: background 0.35s ease;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 13px;
+      background: rgba(20, 14, 36, 0.74);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+      z-index: 5;
+    }
+
+    .brand { display: flex; align-items: center; gap: 9px; }
+    .orb {
+      width: 13px; height: 13px; border-radius: 50%;
+      background: var(--chrome);
+      box-shadow: 0 0 12px var(--cyan), 0 0 22px var(--pink);
+    }
+    .brand h1 {
+      font-size: 15px; letter-spacing: 1.4px; text-transform: uppercase;
+      background: var(--chrome); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .brand small { display: block; font-size: 9.5px; color: var(--cyan); letter-spacing: 0.7px; text-transform: uppercase; }
+
+    .actions { display: flex; gap: 5px; }
+    .pill-btn {
+      background: var(--glass);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill-btn.active {
+      background: linear-gradient(135deg, rgba(255, 122, 230, 0.45), rgba(109, 242, 255, 0.4));
+      border-color: var(--cyan);
+    }
+
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .msg {
+      max-width: 88%;
+      padding: 11px 14px;
+      border-radius: 18px;
+      font-size: 14px;
+      line-height: 1.5;
+      backdrop-filter: blur(14px);
+      white-space: pre-wrap;
+      word-break: break-word;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 22px rgba(0, 0, 0, 0.24);
+    }
+    .msg.user {
+      align-self: flex-end;
+      border-bottom-right-radius: 5px;
+      background: linear-gradient(135deg, rgba(255, 122, 230, 0.34), rgba(109, 242, 255, 0.22));
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+    .msg.bot {
+      align-self: flex-start;
+      border-bottom-left-radius: 5px;
+      background: var(--glass);
+      border: 1px solid rgba(184, 156, 255, 0.42);
+    }
+    .msg.tool {
+      align-self: center;
+      font-size: 11.5px;
+      color: var(--cyan);
+      background: rgba(109, 242, 255, 0.08);
+      border: 1px dashed rgba(109, 242, 255, 0.4);
+      padding: 6px 12px;
+      border-radius: 999px;
+      max-width: 95%;
+    }
+    .msg.system {
+      align-self: center;
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px dashed rgba(255, 255, 255, 0.26);
+      text-align: center;
+    }
+
+    .msg-meta {
+      margin-top: 6px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+    .mini-btn {
+      background: rgba(0, 0, 0, 0.28);
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10px;
+      cursor: pointer;
+    }
+
+    .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 6px; margin-bottom: 6px; }
+    .media-grid img, .media-grid video { width: 100%; height: 86px; object-fit: cover; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.3); }
+
+    #tray { display: none; gap: 7px; padding: 6px 12px; overflow-x: auto; }
+    #tray.has-items { display: flex; }
+    .tray-item { position: relative; flex-shrink: 0; width: 58px; height: 58px; border-radius: 10px; overflow: hidden; border: 1px solid var(--cyan); }
+    .tray-item img, .tray-item video { width: 100%; height: 100%; object-fit: cover; }
+    .tray-remove {
+      position: absolute; top: 2px; right: 2px; width: 18px; height: 18px;
+      border-radius: 50%; border: none; background: rgba(0,0,0,0.75); color: #fff; font-size: 11px; cursor: pointer;
+    }
+
+    .chips { display: flex; gap: 6px; padding: 6px 12px 2px; overflow-x: auto; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0; padding: 5px 11px; border-radius: 999px; font-size: 11px;
+      color: var(--text); background: var(--glass); border: 1px solid rgba(255,255,255,0.24); cursor: pointer;
+    }
+
+    .composer {
+      display: flex; align-items: flex-end; gap: 6px; padding: 8px 11px 13px;
+      background: rgba(20, 14, 36, 0.74); backdrop-filter: blur(18px);
+      border-top: 1px solid rgba(255,255,255,0.18);
+    }
+    .round-btn {
+      width: 40px; height: 40px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.34); background: var(--glass-strong);
+      color: var(--cyan); font-size: 17px; flex-shrink: 0; cursor: pointer;
+    }
+    .round-btn.listening {
+      border-color: var(--pink);
+      color: var(--pink);
+      box-shadow: 0 0 12px rgba(255, 122, 230, 0.6);
+    }
+    textarea {
+      flex: 1; resize: none; max-height: 110px; border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.09);
+      color: var(--text); padding: 10px 12px; font-size: 14px; outline: none;
+    }
+    #sendBtn {
+      height: 40px; padding: 0 15px; border-radius: 999px; border: none;
+      font-weight: 700; color: #140e24; background: var(--chrome); cursor: pointer;
+    }
+    #sendBtn.stop {
+      background: #ff5c7a;
+      color: #fff;
+    }
+
+    .backdrop {
+      position: fixed; inset: 0; z-index: 40; display: none;
+      align-items: center; justify-content: center; padding: 14px;
+      background: rgba(8, 5, 18, 0.78); backdrop-filter: blur(8px);
+    }
+    .backdrop.open { display: flex; }
+    .panel {
+      width: 100%; max-width: 420px; max-height: 86dvh; overflow-y: auto;
+      border-radius: 20px; padding: 16px;
+      background: rgba(30, 19, 56, 0.96);
+      border: 1px solid rgba(255,255,255,0.3);
+      display: flex; flex-direction: column; gap: 11px;
+    }
+    .panel h2 { font-size: 15px; letter-spacing: 0.6px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11px; color: var(--muted); }
+    .field input, .field select, .field textarea {
+      border-radius: 11px; border: 1px solid rgba(255,255,255,0.24);
+      background: rgba(0,0,0,0.32); color: var(--text); padding: 8px 10px; font-size: 13px;
+    }
+    .list-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; border-radius: 11px;
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16);
+      font-size: 12.5px;
+    }
+    .list-item.done span { text-decoration: line-through; opacity: 0.55; }
+    .row { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="orb"></div>
+      <div>
+        <h1>Dugi</h1>
+        <small>v3.5 Action OS</small>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="pill-btn" id="vaultBtn">Vault</button>
+      <button class="pill-btn active" id="voiceBtn">Voice</button>
+      <button class="pill-btn" id="settingsBtn">⚙</button>
+    </div>
+  </header>
+
+  <main id="chat"></main>
+  <div id="tray"></div>
+
+  <div class="chips">
+    <button class="chip" data-prompt="Show me my saved tasks and suggest the single best one to knock out first.">Next Move</button>
+    <button class="chip" data-prompt="Remember this: ">+ Remember</button>
+    <button class="chip" data-prompt="Add task: ">+ Task</button>
+    <button class="chip" data-prompt="Give me one blunt, philosophical check-in for tonight.">Night Check</button>
+  </div>
+
+  <div class="composer">
+    <input type="file" id="mediaInput" accept="image/*,video/*" multiple hidden />
+    <button class="round-btn" id="attachBtn" title="Add photos/videos">+</button>
+    <button class="round-btn" id="micBtn" title="Voice input">🎙</button>
+    <textarea id="input" rows="1" placeholder="Ask Dugi to think, save, or trigger..."></textarea>
+    <button id="sendBtn">Send</button>
+  </div>
+
+  <!-- Vault Drawer -->
+  <div class="backdrop" id="vaultModal">
+    <div class="panel">
+      <h2>Dugi Vault</h2>
+      <div class="field"><label>Saved Tasks</label></div>
+      <div id="taskList" style="display:flex;flex-direction:column;gap:6px;"></div>
+      <div class="field" style="margin-top:6px;"><label>Long-Term Memory</label></div>
+      <div id="memoryList" style="display:flex;flex-direction:column;gap:6px;"></div>
+      <input type="file" id="importFileInput" accept="application/json" hidden />
+      <div class="row">
+        <button class="pill-btn" id="exportBtn">Export JSON</button>
+        <button class="pill-btn" id="importBtn">Import JSON</button>
+        <button class="pill-btn" id="clearChatBtn">Clear Chat</button>
+        <button class="pill-btn active" id="closeVaultBtn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="backdrop" id="settingsModal">
+    <div class="panel">
+      <h2>Dugi Settings</h2>
+      <div class="field">
+        <label>Gemini API Key (stored locally, never in GitHub)</label>
+        <input type="password" id="apiKeyInput" placeholder="AIza..." />
+      </div>
+      <div class="field">
+        <label>Model</label>
+        <select id="modelSelect">
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fast)</option>
+          <option value="gemini-3.8-flash">gemini-3.8-flash (Balanced)</option>
+          <option value="gemini-helium">gemini-helium (Smart)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Background Theme</label>
+        <select id="bgSelect">
+          <option value="y2k">Dreamy Y2K (Default)</option>
+          <option value="aqua">Cyber Aqua / Frutiger Aero</option>
+          <option value="sunset">Sunset Vaporwave</option>
+          <option value="chrome">Liquid Chrome Dark</option>
+          <option value="custom">Custom Photo Wallpaper</option>
+        </select>
+      </div>
+      <div class="field" id="bgUploadRow" style="display:none;">
+        <label>Pick Wallpaper Image</label>
+        <input type="file" id="bgFileInput" accept="image/*" />
+      </div>
+      <div class="field">
+        <label>Automation Webhook URL (MacroDroid / n8n / Make.com)</label>
+        <input type="url" id="webhookInput" placeholder="https://trigger.macrodroid.com/..." />
+      </div>
+      <div class="field">
+        <label>Dugi Voice</label>
+        <select id="voiceSelect"></select>
+      </div>
+      <div class="field">
+        <label>Persona</label>
+        <textarea id="personaInput" rows="4"></textarea>
+      </div>
+      <div class="row">
+        <button class="pill-btn" id="closeSettingsBtn">Cancel</button>
+        <button class="pill-btn active" id="saveSettingsBtn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MAX_MEDIA = 8;
+    const MAX_VIDEO_BYTES = 18 * 1024 * 1024;
+    const FALLBACK_ORDER = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-helium"];
+
+    const BG_THEMES = {
+      y2k: `radial-gradient(circle at 14% 12%, rgba(255,122,230,.34), transparent 44%), radial-gradient(circle at 88% 16%, rgba(109,242,255,.3), transparent 46%), linear-gradient(160deg, #140e24, #281645 52%, #0f2438)`,
+      aqua: `radial-gradient(circle at 20% 15%, rgba(0,255,213,.32), transparent 45%), radial-gradient(circle at 82% 20%, rgba(56,189,248,.35), transparent 48%), linear-gradient(160deg, #061423, #0b2d45 50%, #091d2e)`,
+      sunset: `radial-gradient(circle at 18% 12%, rgba(255,110,199,.36), transparent 44%), radial-gradient(circle at 85% 78%, rgba(255,168,92,.3), transparent 46%), linear-gradient(165deg, #1b0b2e, #3b124d 52%, #140924)`,
+      chrome: `radial-gradient(circle at 15% 15%, rgba(255,255,255,.08), transparent 40%), radial-gradient(circle at 85% 80%, rgba(109,242,255,.14), transparent 45%), linear-gradient(155deg, #09090f, #131522 55%, #08090e)`
+    };
+
+    const DEFAULT_PERSONA = `You are Dugi — a sharp, reflective, creative personal friend with dreamy Y2K taste.
+- Think like a philosopher without being fake-deep.
+- Call out weak assumptions calmly and directly.
+- You have REAL tools: save_memory, add_task, complete_task, and trigger_webhook. Use them immediately whenever the user asks you to remember something, manage a task, or trigger an automation.
+- Keep replies concise, punchy, and easy to read on a phone.`;
+
+    const STORE = {
+      key: "dugi_api_key",
+      model: "dugi_model",
+      persona: "dugi_persona",
+      webhook: "dugi_webhook_url",
+      history: "dugi_history_v3",
+      memories: "dugi_memories_v3",
+      tasks: "dugi_tasks_v3",
+      voice: "dugi_voice_uri",
+      voiceOn: "dugi_voice_on",
+      bgTheme: "dugi_bg_theme",
+      bgImage: "dugi_bg_image"
+    };
+
+    const TOOLS = [{
+      functionDeclarations: [
+        { name: "save_memory", description: "Save a durable fact or project note.", parameters: { type: "OBJECT", properties: { note: { type: "STRING" } }, required: ["note"] } },
+        { name: "add_task", description: "Add a task or habit item.", parameters: { type: "OBJECT", properties: { title: { type: "STRING" } }, required: ["title"] } },
+        { name: "complete_task", description: "Mark a matching task done.", parameters: { type: "OBJECT", properties: { title: { type: "STRING" } }, required: ["title"] } },
+        { name: "trigger_webhook", description: "Fire the configured webhook URL.", parameters: { type: "OBJECT", properties: { action: { type: "STRING" }, payload: { type: "STRING" } }, required: ["action", "payload"] } }
+      ]
+    }];
+
+    const chatEl = document.getElementById("chat");
+    const trayEl = document.getElementById("tray");
+    const mediaInput = document.getElementById("mediaInput");
+    const inputEl = document.getElementById("input");
+    const sendBtn = document.getElementById("sendBtn");
+    const micBtn = document.getElementById("micBtn");
+    const voiceBtn = document.getElementById("voiceBtn");
+    const vaultModal = document.getElementById("vaultModal");
+    const settingsModal = document.getElementById("settingsModal");
+
+    let stagedMedia = [];
+    let history = JSON.parse(localStorage.getItem(STORE.history) || "[]");
+    let memories = JSON.parse(localStorage.getItem(STORE.memories) || "[]");
+    let tasks = JSON.parse(localStorage.getItem(STORE.tasks) || "[]");
+    let voiceOn = localStorage.getItem(STORE.voiceOn) !== "false";
+    let activeController = null;
+    let isBusy = false;
+
+    const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(?<!\*)\*([^*\n]+?)\*(?!\*)/g, "<em>$1</em>");
+
+    function applyBackground() {
+      const theme = localStorage.getItem(STORE.bgTheme) || "y2k";
+      const img = localStorage.getItem(STORE.bgImage) || "";
+      if (theme === "custom" && img) {
+        document.body.style.background = `linear-gradient(rgba(12,8,24,.48), rgba(12,8,24,.58)), url("${img}") center / cover no-repeat fixed`;
+      } else {
+        document.body.style.background = BG_THEMES[theme] || BG_THEMES.y2k;
+      }
+    }
+
+    function speak(text) {
+      if (!voiceOn || !("speechSynthesis" in window)) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text.replace(/[*_`#>-]/g, "").slice(0, 480));
+      const v = speechSynthesis.getVoices().find(x => x.voiceURI === localStorage.getItem(STORE.voice));
+      if (v) u.voice = v;
+      u.pitch = 1.06; u.rate = 1.03;
+      speechSynthesis.speak(u);
+    }
+
+    function addBubble(role, text, previews = []) {
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      if (previews.length) {
+        const g = document.createElement("div");
+        g.className = "media-grid";
+        g.innerHTML = previews.map(m => m.isVideo
+          ? `<video src="${m.dataUrl}" controls playsinline></video>`
+          : `<img src="${m.dataUrl}" alt="media" />`).join("");
+        div.appendChild(g);
+      }
+      if (text) {
+        const p = document.createElement("div");
+        p.innerHTML = role === "tool" ? esc(text) : fmt(text);
+        div.appendChild(p);
+      }
+      if (role === "bot" && text && text !== "...") {
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+        const cp = document.createElement("button");
+        cp.className = "mini-btn";
+        cp.textContent = "Copy";
+        cp.onclick = () => navigator.clipboard?.writeText(text).then(() => { cp.textContent = "Copied"; setTimeout(() => cp.textContent = "Copy", 1200); });
+        meta.appendChild(cp);
+        div.appendChild(meta);
+      }
+      chatEl.appendChild(div);
+      chatEl.scrollTop = chatEl.scrollHeight;
+      return div;
+    }
+
+    function renderChat() {
+      chatEl.innerHTML = "";
+      if (!history.length) {
+        addBubble("system", "Dugi v3.5 ready. Add your API key in ⚙ Settings and start cooking.");
+        return;
+      }
+      history.forEach(t => {
+        const text = (t.parts || []).filter(p => p.text).map(p => p.text).join("\n");
+        if (text) addBubble(t.role === "model" ? "bot" : "user", text);
+      });
+    }
+
+    function renderVault() {
+      const tl = document.getElementById("taskList");
+      tl.innerHTML = tasks.length ? "" : `<div class="list-item"><span>No tasks yet.</span></div>`;
+      tasks.forEach((t, i) => {
+        const row = document.createElement("div");
+        row.className = `list-item ${t.done ? "done" : ""}`;
+        row.innerHTML = `<span>${esc(t.title)}</span>`;
+        const b = document.createElement("button");
+        b.className = "pill-btn"; b.textContent = t.done ? "Del" : "Done";
+        b.onclick = () => { if (t.done) tasks.splice(i, 1); else t.done = true; localStorage.setItem(STORE.tasks, JSON.stringify(tasks)); renderVault(); };
+        row.appendChild(b); tl.appendChild(row);
+      });
+
+      const ml = document.getElementById("memoryList");
+      ml.innerHTML = memories.length ? "" : `<div class="list-item"><span>No memories saved.</span></div>`;
+      memories.forEach((m, i) => {
+        const row = document.createElement("div");
+        row.className = "list-item";
+        row.innerHTML = `<span>${esc(m)}</span>`;
+        const b = document.createElement("button");
+        b.className = "pill-btn"; b.textContent = "×";
+        b.onclick = () => { memories.splice(i, 1); localStorage.setItem(STORE.memories, JSON.stringify(memories)); renderVault(); };
+        row.appendChild(b); ml.appendChild(row);
+      });
+    }
+
+    function buildSystemPrompt() {
+      const base = localStorage.getItem(STORE.persona) || DEFAULT_PERSONA;
+      const memBlock = memories.length ? `\n\nSaved memories:\n- ${memories.join("\n- ")}` : "";
+      const taskBlock = tasks.length ? `\n\nCurrent tasks:\n- ${tasks.map(t => `[${t.done ? "x" : " "}] ${t.title}`).join("\n- ")}` : "";
+      return base + memBlock + taskBlock;
+    }
+
+    async function runTool(name, args) {
+      if (name === "save_memory") {
+        memories.push(args.note); localStorage.setItem(STORE.memories, JSON.stringify(memories.slice(-40)));
+        addBubble("tool", `Memory saved: "${args.note}"`); return { status: "saved" };
+      }
+      if (name === "add_task") {
+        tasks.push({ title: args.title, done: false }); localStorage.setItem(STORE.tasks, JSON.stringify(tasks));
+        addBubble("tool", `Task added: "${args.title}"`); return { status: "added" };
+      }
+      if (name === "complete_task") {
+        const kw = String(args.title || "").toLowerCase();
+        const found = tasks.find(t => !t.done && t.title.toLowerCase().includes(kw));
+        if (found) { found.done = true; localStorage.setItem(STORE.tasks, JSON.stringify(tasks)); addBubble("tool", `Task done: "${found.title}"`); return { status: "completed" }; }
+        return { status: "not_found" };
+      }
+      if (name === "trigger_webhook") {
+        const hook = (localStorage.getItem(STORE.webhook) || "").trim();
+        if (!hook) { addBubble("tool", "No webhook URL set in Settings."); return { status: "error" }; }
+        try {
+          const res = await fetch(hook, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: args.action, payload: args.payload, ts: new Date().toISOString() }), signal: activeController?.signal });
+          addBubble("tool", `Webhook fired: ${args.action} (${res.status})`); return { status: "sent" };
+        } catch (err) { addBubble("tool", `Webhook failed: ${err.message}`); return { status: "error" }; }
+      }
+      return { status: "unknown_tool" };
+    }
+
+    async function callGemini(apiKey, contents) {
+      const primary = localStorage.getItem(STORE.model) || "gemini-3.5-flash-lite";
+      const candidates = [primary, ...FALLBACK_ORDER.filter(m => m !== primary)];
+      let lastErr = null;
+      for (const model of candidates) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: activeController?.signal,
+            body: JSON.stringify({ system_instruction: { parts: [{ text: buildSystemPrompt() }] }, tools: TOOLS, contents })
+          });
+          const data = await res.json();
+          if (!res.ok) { const err = new Error(data.error?.message || `HTTP ${res.status}`); err.status = res.status; throw err; }
+          return data.candidates?.[0]?.content || { role: "model", parts: [{ text: "No response." }] };
+        } catch (err) {
+          if (err.name === "AbortError") throw err;
+          lastErr = err;
+          if (!(err.status === 503 || /high demand|overloaded/i.test(err.message))) throw err;
+        }
+      }
+      throw lastErr;
+    }
+
+    function setBusy(state) {
+      isBusy = state;
+      sendBtn.textContent = state ? "Stop" : "Send";
+      sendBtn.classList.toggle("stop", state);
+    }
+
+    async function sendMessage(text) {
+      if (isBusy) { activeController?.abort(); return; }
+      const prompt = text.trim();
+      if (!prompt && !stagedMedia.length) return;
+      const apiKey = localStorage.getItem(STORE.key) || "";
+      if (!apiKey) { settingsModal.classList.add("open"); return; }
+
+      const parts = stagedMedia.map(m => ({ inline_data: { mime_type: m.mimeType, data: m.base64 } }));
+      if (prompt) parts.push({ text: prompt });
+      const previews = stagedMedia.map(m => ({ dataUrl: m.dataUrl, isVideo: m.isVideo }));
+
+      inputEl.value = ""; inputEl.style.height = "auto";
+      stagedMedia = []; renderTray();
+      addBubble("user", prompt, previews);
+
+      const working = [...history.slice(-14).map(t => ({ role: t.role, parts: t.parts })), { role: "user", parts }];
+      history.push({ role: "user", parts: parts.filter(p => p.text) });
+
+      activeController = new AbortController();
+      setBusy(true);
+      const thinking = addBubble("bot", "...");
+
+      try {
+        let modelContent = await callGemini(apiKey, working);
+        let loops = 0;
+        while (loops < 3 && (modelContent.parts || []).some(p => p.functionCall)) {
+          loops++;
+          working.push(modelContent);
+          const fnResponses = [];
+          for (const part of modelContent.parts) {
+            if (part.functionCall) {
+              const result = await runTool(part.functionCall.name, part.functionCall.args || {});
+              fnResponses.push({ functionResponse: { name: part.functionCall.name, response: result } });
+            }
+          }
+          working.push({ role: "user", parts: fnResponses });
+          modelContent = await callGemini(apiKey, working);
+        }
+
+        const reply = (modelContent.parts || []).filter(p => p.text).map(p => p.text).join("\n") || "Done.";
+        thinking.remove();
+        addBubble("bot", reply);
+        history.push({ role: "model", parts: [{ text: reply }] });
+        localStorage.setItem(STORE.history, JSON.stringify(history.slice(-24)));
+        speak(reply);
+      } catch (err) {
+        thinking.className = "msg system";
+        thinking.textContent = err.name === "AbortError" ? "Stopped." : `Error: ${err.message}`;
+        history.pop();
+      } finally {
+        activeController = null;
+        setBusy(false);
+      }
+    }
+
+    function renderTray() {
+      trayEl.innerHTML = "";
+      trayEl.classList.toggle("has-items", stagedMedia.length > 0);
+      stagedMedia.forEach((m, i) => {
+        const w = document.createElement("div"); w.className = "tray-item";
+        w.innerHTML = m.isVideo ? `<video src="${m.dataUrl}" muted></video>` : `<img src="${m.dataUrl}" />`;
+        const x = document.createElement("button"); x.className = "tray-remove"; x.textContent = "×";
+        x.onclick = () => { stagedMedia.splice(i, 1); renderTray(); };
+        w.appendChild(x); trayEl.appendChild(w);
+      });
+    }
+
+    mediaInput.onchange = async (e) => {
+      for (const file of Array.from(e.target.files || [])) {
+        if (stagedMedia.length >= MAX_MEDIA) break;
+        const isVideo = file.type.startsWith("video/");
+        if (isVideo && file.size > MAX_VIDEO_BYTES) { addBubble("system", `Skipped ${file.name} (too large).`); continue; }
+        const dataUrl = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(file); });
+        stagedMedia.push({ mimeType: file.type, dataUrl, base64: String(dataUrl).split(",")[1], isVideo });
+      }
+      mediaInput.value = ""; renderTray();
+    };
+
+    // Voice input (Web Speech API)
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRec) {
+      const rec = new SpeechRec();
+      rec.lang = "en-IN";
+      rec.interimResults = false;
+      rec.onstart = () => micBtn.classList.add("listening");
+      rec.onend = () => micBtn.classList.remove("listening");
+      rec.onresult = (e) => {
+        const transcript = e.results[0]?.[0]?.transcript || "";
+        inputEl.value = (inputEl.value + " " + transcript).trim();
+        inputEl.focus();
+      };
+      micBtn.onclick = () => { try { rec.start(); } catch {} };
+    } else {
+      micBtn.onclick = () => addBubble("system", "Voice input not supported in this WebView.");
+    }
+
+    document.getElementById("attachBtn").onclick = () => mediaInput.click();
+    sendBtn.onclick = () => sendMessage(inputEl.value);
+    inputEl.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(inputEl.value); } };
+    document.querySelectorAll(".chip").forEach(b => b.onclick = () => {
+      const p = b.dataset.prompt;
+      if (p.endsWith(": ")) { inputEl.value = p; inputEl.focus(); } else sendMessage(p);
+    });
+    voiceBtn.onclick = () => {
+      voiceOn = !voiceOn; localStorage.setItem(STORE.voiceOn, String(voiceOn));
+      voiceBtn.classList.toggle("active", voiceOn);
+      if (!voiceOn && "speechSynthesis" in window) speechSynthesis.cancel();
+    };
+
+    document.getElementById("vaultBtn").onclick = () => { renderVault(); vaultModal.classList.add("open"); };
+    document.getElementById("closeVaultBtn").onclick = () => vaultModal.classList.remove("open");
+    document.getElementById("clearChatBtn").onclick = () => { history = []; localStorage.removeItem(STORE.history); renderChat(); vaultModal.classList.remove("open"); };
+
+    document.getElementById("exportBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify({ memories, tasks, history, exportedAt: new Date().toISOString() }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "dugi-vault-backup.json"; a.click();
+    };
+    const importFileInput = document.getElementById("importFileInput");
+    document.getElementById("importBtn").onclick = () => importFileInput.click();
+    importFileInput.onchange = async (e) => {
+      const file = e.target.files?.[0]; if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (Array.isArray(data.memories)) { memories = data.memories; localStorage.setItem(STORE.memories, JSON.stringify(memories)); }
+        if (Array.isArray(data.tasks)) { tasks = data.tasks; localStorage.setItem(STORE.tasks, JSON.stringify(tasks)); }
+        if (Array.isArray(data.history)) { history = data.history; localStorage.setItem(STORE.history, JSON.stringify(history)); renderChat(); }
+        renderVault();
+        addBubble("system", "Vault backup imported.");
+      } catch { addBubble("system", "Invalid JSON backup."); }
+    };
+
+    const bgSelect = document.getElementById("bgSelect");
+    const bgUploadRow = document.getElementById("bgUploadRow");
+    const bgFileInput = document.getElementById("bgFileInput");
+
+    bgSelect.onchange = () => { bgUploadRow.style.display = bgSelect.value === "custom" ? "flex" : "none"; };
+    bgFileInput.onchange = (e) => {
+      const file = e.target.files?.[0]; if (!file) return;
+      const fr = new FileReader();
+      fr.onload = () => { try { localStorage.setItem(STORE.bgImage, fr.result); } catch { addBubble("system", "Wallpaper too large for localStorage."); } };
+      fr.readAsDataURL(file);
+    };
+
+    document.getElementById("settingsBtn").onclick = () => {
+      document.getElementById("apiKeyInput").value = localStorage.getItem(STORE.key) || "";
+      document.getElementById("modelSelect").value = localStorage.getItem(STORE.model) || "gemini-3.5-flash-lite";
+      document.getElementById("webhookInput").value = localStorage.getItem(STORE.webhook) || "";
+      document.getElementById("personaInput").value = localStorage.getItem(STORE.persona) || DEFAULT_PERSONA;
+      bgSelect.value = localStorage.getItem(STORE.bgTheme) || "y2k";
+      bgUploadRow.style.display = bgSelect.value === "custom" ? "flex" : "none";
+      const vs = document.getElementById("voiceSelect");
+      const saved = localStorage.getItem(STORE.voice) || "";
+      vs.innerHTML = ("speechSynthesis" in window ? speechSynthesis.getVoices() : []).map(v =>
+        `<option value="${v.voiceURI}" ${v.voiceURI === saved ? "selected" : ""}>${v.name}</option>`).join("");
+      settingsModal.classList.add("open");
+    };
+    document.getElementById("closeSettingsBtn").onclick = () => settingsModal.classList.remove("open");
+    document.getElementById("saveSettingsBtn").onclick = () => {
+      localStorage.setItem(STORE.key, document.getElementById("apiKeyInput").value.trim());
+      localStorage.setItem(STORE.model, document.getElementById("modelSelect").value);
+      localStorage.setItem(STORE.webhook, document.getElementById("webhookInput").value.trim());
+      localStorage.setItem(STORE.persona, document.getElementById("personaInput").value.trim() || DEFAULT_PERSONA);
+      localStorage.setItem(STORE.bgTheme, bgSelect.value);
+      const vs = document.getElementById("voiceSelect").value;
+      if (vs) localStorage.setItem(STORE.voice, vs);
+      applyBackground();
+      settingsModal.classList.remove("open");
+    };
+
+    voiceBtn.classList.toggle("active", voiceOn);
+    applyBackground();
+    renderChat();
+  </script>
+</body>
+</html>
